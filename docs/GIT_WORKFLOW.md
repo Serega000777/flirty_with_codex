@@ -16,6 +16,25 @@
 4. Мержите через Pull Request.
 5. Никогда не пушьте экспериментальные правки прямо в `main`.
 
+## Pre-commit hooks
+
+В проекте используются локальные git-hooks из папки `.githooks`.
+
+Установка:
+
+```powershell
+cd flirty-platform
+.\scripts\setup-hooks.ps1
+```
+
+Что проверяется перед коммитом:
+
+- merge conflict markers
+- вероятные утечки секретов в staged-патче
+- синтаксис измененных backend JS (`node --check`)
+
+Дополнительно проверяется формат commit message (conventional commits).
+
 ## Примеры команд
 
 ```bash

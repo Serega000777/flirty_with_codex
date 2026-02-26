@@ -1,0 +1,17 @@
+#!/bin/sh
+msg_file="$1"
+
+if [ -z "$msg_file" ] || [ ! -f "$msg_file" ]; then
+  exit 0
+fi
+
+first_line=$(head -n 1 "$msg_file")
+
+# Простая проверка conventional commits
+if ! echo "$first_line" | grep -E "^(feat|fix|docs|chore|refactor|test|ci|build|perf|revert)(\([a-z0-9_-]+\))?: .+" >/dev/null 2>&1; then
+  echo "Ошибка: commit message должен быть в формате conventional commits"
+  echo "Пример: feat(payments): add yookassa webhook handler"
+  exit 1
+fi
+
+exit 0

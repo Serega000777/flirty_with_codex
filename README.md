@@ -222,6 +222,13 @@ cd flirty-platform
 .\scripts\new-branch.ps1 -Type test -Name payment-flow
 ```
 
+- Установка pre-commit hooks:
+
+```powershell
+cd flirty-platform
+.\scripts\setup-hooks.ps1
+```
+
 ## 11. Production рекомендации (обязательно перед запуском)
 
 - Перенести rate limiting в Redis/MemoryStore (для высокой нагрузки)

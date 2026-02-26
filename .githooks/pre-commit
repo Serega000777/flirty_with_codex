@@ -1,0 +1,32 @@
+#!/bin/sh
+set -e
+
+staged_files=$(git diff --cached --name-only --diff-filter=ACMR)
+if [ -z "$staged_files" ]; then
+  exit 0
+fi
+
+echo "[pre-commit] Проверка на merge conflict markers..."
+if git diff --cached --check | grep -E "(<<<<<<<|=======|>>>>>>>)" >/dev/null 2>&1; then
+  echo "Ошибка: обнаружены conflict markers в staged изменениях"
+  exit 1
+fi
+
+echo "[pre-commit] Проверка на утечку секретов..."
+# Сканируем staged патч, исключая env.example и файлы самих хуков
+staged_patch=$(git diff --cached -U0 -- . ':(exclude)**/.env.example' ':(exclude).githooks/*')
+if echo "$staged_patch" | grep -E "(sk_live_|rk_live_|AIza[0-9A-Za-z_-]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN (RSA|EC|OPENSSH) PRIVATE KEY-----|xox[baprs]-|ghp_[0-9A-Za-z]{30,}|ya29\.[0-9A-Za-z_-]+)" >/dev/null 2>&1; then
+  echo "Ошибка: похоже на секрет/ключ в staged изменениях"
+  exit 1
+fi
+
+echo "[pre-commit] Быстрый синтаксис-check backend JS..."
+for f in $staged_files; do
+  case "$f" in
+    functions/src/*.js|functions/src/**/*.js)
+      node --check "$f" >/dev/null
+      ;;
+  esac
+done
+
+echo "[pre-commit] OK"
