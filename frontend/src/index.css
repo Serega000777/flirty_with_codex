@@ -1,0 +1,21 @@
+﻿@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #111111;
+  background: #ffffff;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", sans-serif;
+}
+
+.btn-outline {
+  @apply border border-white/90 text-white bg-transparent hover:bg-brand hover:border-brand transition;
+}
+
+.btn-brand {
+  @apply border border-brand text-brand bg-transparent hover:bg-brand hover:text-white transition;
+}

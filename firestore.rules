@@ -1,0 +1,82 @@
+﻿rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function canAccessChat(chatId) {
+      return exists(/databases/$(database)/documents/chats/$(chatId))
+        && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId)
+        && !('coinsBalance' in request.resource.data.diff(resource.data).affectedKeys())
+        && !('realMoneyBalance' in request.resource.data.diff(resource.data).affectedKeys())
+        && !('subscriptionType' in request.resource.data.diff(resource.data).affectedKeys())
+        && !('isVerified' in request.resource.data.diff(resource.data).affectedKeys());
+      allow delete: if false;
+    }
+
+    match /matches/{matchId} {
+      allow read: if isSignedIn()
+        && (request.auth.uid == resource.data.user1 || request.auth.uid == resource.data.user2);
+      allow create: if false;
+      allow update, delete: if false;
+    }
+
+    match /chats/{chatId} {
+      allow read: if isSignedIn() && request.auth.uid in resource.data.participants;
+      allow create: if false;
+      allow update: if isSignedIn() && request.auth.uid in resource.data.participants;
+      allow delete: if false;
+    }
+
+    match /messages/{messageId} {
+      allow read: if isSignedIn() && canAccessChat(resource.data.chatId);
+      allow create: if false;
+      allow update, delete: if false;
+    }
+
+    match /gifts/{giftId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /transactions/{txId} {
+      allow read: if isSignedIn() && request.auth.uid == resource.data.userId;
+      allow create: if false;
+      allow update, delete: if false;
+    }
+
+    match /anonymousChats/{chatId} {
+      allow read: if isSignedIn() && (request.auth.uid == resource.data.user1 || request.auth.uid == resource.data.user2);
+      allow create, update, delete: if false;
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if isSignedIn() && request.auth.uid == resource.data.userId;
+      allow create, update, delete: if false;
+    }
+
+    match /likes/{likeId} {
+      allow read: if false;
+      allow write: if false;
+    }
+
+    match /rateLimits/{docId} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
