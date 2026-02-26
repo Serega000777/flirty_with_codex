@@ -212,6 +212,16 @@ firebase deploy
 
 Детальный пошаговый запуск: `flirty-platform/DEPLOY_CHECKLIST.md`
 
+## 10.1 Git workflow
+
+- Модель веток и правила: `flirty-platform/docs/GIT_WORKFLOW.md`
+- Быстрое создание изолированной ветки для тестов/фич:
+
+```powershell
+cd flirty-platform
+.\scripts\new-branch.ps1 -Type test -Name payment-flow
+```
+
 ## 11. Production рекомендации (обязательно перед запуском)
 
 - Перенести rate limiting в Redis/MemoryStore (для высокой нагрузки)
